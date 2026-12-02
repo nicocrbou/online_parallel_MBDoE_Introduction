@@ -9,7 +9,6 @@
 \usepackage{appendixnumberbeamer}
 
 \usepackage{booktabs}
-\usepackage[scale=2]{ccicons}
 
 \usepackage{pgfplots}
 \usepgfplotslibrary{dateplot}
@@ -20,21 +19,21 @@
 % added by NCB:
 
 \usepackage{graphicx}      % include this line if your document contains figures
-\usepackage{natbib}        % required for bibliography
+\usepackage[numbers]{natbib}        % required for bibliography
 \usepackage{color}
 \usepackage{amsmath} 
 \usepackage{amssymb,amsfonts} 
 \usepackage{tikz}
 
 
-\title{Basics of Model Based Design of Experiments}
+\title{Basics of Model-Based Design of Experiments}
 \subtitle{and its implementation at the KIWI-biolab}
 % \date{\today}
 \date{}
 \author{Nicolas Cruz}
 \institute{based on the papers: \\ Adaptive optimal operation of a parallel
 robotic liquid handling station by
-Barz, et al. 2017 \cite{barz2018adaptive}, and \\
+Barz et al. 2018 \cite{barz2018adaptive}, and \\
 Online optimal experimental re-design in robotic parallel fed-batch cultivation facilities \cite{CruzBournazou-2017}}
 
 \renewcommand{\insertlogo}{%
@@ -63,6 +62,7 @@ Online optimal experimental re-design in robotic parallel fed-batch cultivation 
 \setbeamercolor{progress bar}{fg=black}
 \setbeamercolor{progress bar}{bg=white}
 \setbeamercolor{normal text}{bg=white}
+\setbeamertemplate{caption}[numbered]
 \begin{document}
 
 \maketitle
@@ -82,56 +82,56 @@ Online optimal experimental re-design in robotic parallel fed-batch cultivation 
 \end{frame}
 
 \begin{frame}{Summary}
-We will discuss an approach for improving bioprocess development through online model-based re-design of experiments (MBDoE) applied on parallel robotic facilities.
+We will introduce model-based design of experiments (MBDoE) and show how online experimental redesign can improve bioprocess development on parallel robotic platforms.
 By integrating high-throughput liquid handling stations with real-time kinetic modeling, it is possible to iteratively update experimental strategies as data is collected.
-By this, we address the complexities of microbial dynamics and nonlinear conditions by continuously refining parameter estimation to reduce uncertainty. A case study involving \textit{E. coli W3110} demonstrates that this adaptive workflow significantly outperforms traditional offline designs, achieving a 50-fold improvement in parameter precision. Ultimately, the system accelerates strain characterization and process validation while minimizing the time and cost of laboratory operations.
+By this, we address the complexities of microbial dynamics and nonlinear conditions by continuously refining parameter estimation to reduce uncertainty. A case study involving \textit{E. coli} W3110 demonstrates that this adaptive workflow significantly outperforms traditional offline designs, achieving a 50-fold improvement in parameter precision. Ultimately, the system accelerates strain characterization and process validation while minimizing the time and cost of laboratory operations.
 \end{frame}
 
 \section[Intro]{Introduction}
 
-\begin{frame}[fragile]{High Throughput Bioprocess Development}
+\begin{frame}[fragile]{High-Throughput Bioprocess Development}
 
 \begin{itemize}
     \item There is a strong interest in biotechnology to accelerate, systematize, and increase the reliability of bioprocess development.
-    \item The advances in miniaturization, speed, and parallelization of experiments has set the path for a faster and cheaper generation of relevant process information.
-    \item Liquid Handling Stations (LHS) for High Throughput Screening (HTS) and High Throughput Bioprocess Development (HTBD) have been created exploiting the fast development in robotics, automation, and sensor technology (\cite{Wiendahl-2008}).
+    \item Advances in miniaturization, speed, and parallelization have made it possible to generate relevant process information more quickly and at lower cost.
+    \item Liquid Handling Stations (LHS) for High-Throughput Screening (HTS) and High-Throughput Bioprocess Development (HTBD) have been created exploiting the fast development in robotics, automation, and sensor technology (\cite{Wiendahl-2008}).
 \end{itemize}
 \end{frame}
 \begin{frame}[fragile]{Challenges}
 \begin{itemize}
     \item An important challenge is to design experimental campaigns that exploit the capabilities of these facilities in an optimal way.
-    \item Most approaches work only for single timepoint (static) experiments and do not consider the dynamic evolution of biological systems properly (see e.g. \cite{Unthan-2015,Nickel-2017}).
+    \item Most approaches apply only to experiments with a single measurement time and do not consider the dynamic evolution of biological systems properly (see e.g. \cite{Unthan-2015,Nickel-2017}).
     \item This is a relevant issue, because
     \begin{itemize}
-        \item microorganisms have a very complex dynamical interaction with the environment
-        \item most industrial processes run in highly nonlinear dynamic conditions.
+        \item Microorganisms have complex dynamic interactions with their environment.
+        \item Most industrial processes operate under highly nonlinear dynamic conditions.
     \end{itemize}
 \end{itemize}
   
 \end{frame}
 \begin{frame}[fragile]{Solution}
 \begin{itemize}
-    \item Kinetic (dynamic) modeling and model based analysis are of very high value for industrial biotechnology supporting the rational design of cell factory properties and the design of the bioreactor or fermentation process (\cite{Almquist-2014}).
-    \item This contribution focuses on systematic approaches for planning, execution and analysis of parallel experiments for kinetic model development purposes, making optimal use of robotic liquid handling stations possible
+    \item Kinetic (dynamic) modeling and model-based analysis are of very high value for industrial biotechnology supporting the rational design of cell factory properties and the design of the bioreactor or fermentation process (\cite{Almquist-2014}).
+    \item This contribution focuses on systematic approaches for planning, execution and analysis of parallel experiments for kinetic model development purposes, making optimal use of robotic liquid handling stations possible.
 \end{itemize}
 \end{frame}
 
-\begin{frame}[allowframebreaks]{proposal}
+\begin{frame}[allowframebreaks]{Proposal}
     \begin{enumerate}
-        \item we have a mathematical model formulated as an ordinary differential equation system $\dot{x}_r(t) = f\left( x_r(t), u_r(t), \theta \right)$ eq. \ref{eq:modelEq}.
-        \item we estimate the values of the model parameters such that the outputs of the model are as close as possible to our measured data: 
+        \item We have a mathematical model formulated as an ordinary differential equation system $\dot{x}_r(t) = f\left( x_r(t), u_r(t), \theta \right)$ eq. \ref{eq:modelEq}.
+        \item We estimate the values of the model parameters such that the outputs of the model are as close as possible to our measured data: 
         $e_r(\tau_{i},u_r,\theta) = y_r(\tau_{i},u_r,\theta) - y^m_{r,j}$ eq. \ref{eq:MLEcritResiduals}.
-        \item depending on the experimental design and the quality of our data, we have some level of certainty that the parameter estimations are correct.
-        \item since we do not know the exact parameter values, also the outputs could vary (we should compute the model outputs with all parameters values and see all possible solutions).
-        \item a small confidence region, means precise parameter estimates, hence precise output predictions.
-        \item if we can somehow estimate the confidence region of our parameter estimates, we can try to find the experiment that minimizes it.
-        \item we can use the Fisher Information Matrix $F(u_{\mathcal{R}},\hat\theta)$ eq. \ref{eq:ParCov} to estimate this confidence region.
-        \item using $F(u_{\mathcal{R}},\hat\theta)$ we can hence try to find the best experimental design, the one that minimizes the confidence region of our parameter estimates 
+        \item Depending on the experimental design and the quality of our data, we have some level of certainty that the parameter estimations are correct.
+        \item Since we do not know the exact parameter values, the predicted outputs can vary. We can evaluate them across plausible parameter values.
+        \item A small confidence region indicates precise parameter estimates and can reduce uncertainty in predictions of outputs sensitive to those parameters.
+        \item If we can somehow estimate the confidence region of our parameter estimates, we can try to find the experiment that minimizes it.
+        \item We can use the Fisher Information Matrix $F(u_{\mathcal{R}},\hat\theta)$ eq. \ref{eq:ParCov} to estimate this confidence region.
+        \item Using $F(u_{\mathcal{R}},\hat\theta)$ we can hence try to find the best experimental design, the one that minimizes the confidence region of our parameter estimates 
         $u_{\mathcal{R}}^*  := \arg \min_{u_{\mathcal{R}}} \psi^A(u_{\mathcal{R}},\hat\theta)$ eq. \ref{eq:OEDopt} with 
         $\psi^{A}(u_{\mathcal{R}},\hat\theta) := \frac{1}{n_\theta} 
         \mathrm{Tr}\left[  F(u_{\mathcal{R}},\hat\theta)  \right]$ eq. \ref{eq:OEDcrit}.
-        \item since $\dot{x}_r(t) = f\left( x_r(t), u_r(t), \theta \right)$ depends on $\hat\theta$, also $F(u_{\mathcal{R}},\hat\theta)$ depends on which values we select for $\hat\theta$. Hence, we have to re-design our experiment to get a new ${u_\mathcal{R}}^*$, every time we have new (hopefully better) estimates for $\hat\theta$.
-        \item the more frequently we re-design our experiment, the less "suboptimal" actions we take.
+        \item Since $\dot{x}_r(t) = f\left( x_r(t), u_r(t), \theta \right)$ depends on $\hat\theta$, also $F(u_{\mathcal{R}},\hat\theta)$ depends on which values we select for $\hat\theta$. Hence, we have to redesign our experiment to get a new $u_{\mathcal{R}}^*$ every time we have new (hopefully better) estimates for $\hat\theta$.
+        \item More frequent redesign lets us act sooner on updated parameter estimates.
     \end{enumerate}
 \end{frame}
 
@@ -159,7 +159,7 @@ Kinetic models in industrial biotechnology are formulated as  systems of nonline
      
     \begin{itemize}
         \item $t \in [t_0 , t_{end}]$ is the time, $x_r(t)$ are dependent state variables, and $u_r(t)$ are the time-varying inputs (or experimental design variables), $\theta $ the unknown parameter vector, and $x_{0,r}$ initial conditions,
-        \item $y_r(t)$ are the predicted response variables (for which sensors are available) whose elements are defined by $\mathbf{A} \in \mathbb{R}^{n_y \times n_x}$the selection matrix or partially observed models $n_y<n_x$ (not all states are measured).
+        \item $y_r(t)$ are the predicted response variables (for which sensors are available) whose elements are defined by $\mathbf{A} \in \mathbb{R}^{n_y \times n_x}$. The matrix $\mathbf{A}$ selects the measured states. For partial observation, $n_y<n_x$.
     \end{itemize}
 
 \end{frame}
@@ -187,8 +187,6 @@ Correlations between errors in different reactors and autocorrelation (or serial
     \begin{column}{0.45\textwidth}
       \centering
       \includegraphics[width=0.9\linewidth]{figures/PE_fig.png}
-      \captionof{}{}
-      \label{fig:PE_fig}
     \end{column}
   \end{columns}
 \end{frame}
@@ -206,7 +204,7 @@ Correlations between errors in different reactors and autocorrelation (or serial
         e_r(\tau_{i},u_r,\theta) \cdot\! V ^{-1} \! \cdot \left({e_r}(\tau_{i},u_r,\theta)\right)^T  
     \end{align}
     
-    with the residual vector defined as %\lies{jetzt ist es eine Funktion von $(\taui,\uu_r,\theta)$, in \eqref{eq:measMod} aber nicht?}
+    with the residual vector defined as %\lies{jetzt ist es eine Funktion von $(\tau_{i},u_r,\theta)$, in \eqref{eq:measMod} aber nicht?}
     \begin{align}
         \label{eq:MLEcritResiduals}
         e_r(\tau_{i},u_r,\theta) = y_r(\tau_{i},u_r,\theta) - y^m_{r,j} 
@@ -215,7 +213,7 @@ Correlations between errors in different reactors and autocorrelation (or serial
 
 
 \begin{frame}{Parameter Estimation}
-    what kind of outputs do we want form our models?
+    What outputs do we want from our models?
     \begin{columns}
         \begin{column}{0.5\textwidth}
             \vfill
@@ -264,8 +262,6 @@ Correlations between errors in different reactors and autocorrelation (or serial
     \begin{figure}
         \centering
         \includegraphics[height=2cm,keepaspectratio]{figures/Fisher_Cov.png}
-        \captionof{}{}
-        \label{fig:Fihser_cov}
     \end{figure}    
 \end{frame}
 
@@ -273,7 +269,7 @@ Correlations between errors in different reactors and autocorrelation (or serial
     Designing an optimal experiment for improving parameter precision means to minimize some criterion on this matrix 
     by optimally choosing the discrete inputs 
     %or discrete experiment design variables 
-    $\uu_{\mathcal{R}}$ 
+    $u_{\mathcal{R}}$ 
     %subject to equality and inequality constraints 
     (\cite{Bauer-2000}):
     \begin{align}
@@ -309,39 +305,37 @@ Correlations between errors in different reactors and autocorrelation (or serial
   \end{columns}
 \end{frame}
 
-\begin{frame}[allowframebreaks]{recap}
+\begin{frame}[allowframebreaks]{Recap}
     \begin{enumerate}
-        \item we have a mathematical model built with an ordinary differential equation system $\dot{x}_r(t) = f\left( x_r(t), u_r(t), \theta \right)$ eq. \ref{eq:modelEq}.
-        \item we estimate the values of the model parameters such that the outputs of the model are as close as possible to our measured data: 
+        \item We have a mathematical model built with an ordinary differential equation system $\dot{x}_r(t) = f\left( x_r(t), u_r(t), \theta \right)$ eq. \ref{eq:modelEq}.
+        \item We estimate the values of the model parameters such that the outputs of the model are as close as possible to our measured data: 
         $e_r(\tau_{i},u_r,\theta) = y_r(\tau_{i},u_r,\theta) - y^m_{r,j}$ eq. \ref{eq:MLEcritResiduals}.
-        \item depending on the experimental design and the quality of our data, we have some level of certainty that the parameter estimations are correct.
-        \item since we do not know the exact parameter values, also the outputs could vary (we should compute the model outputs with all parameters values and see all possible solutions).
-        \item a small confidence region, means precise parameter estimates, hence precise output predictions.
-        \item if we can somehow estimate the confidence region of our parameter estimates, we can try to find the experiment that minimizes it.
-        \item we can use the Fisher Information Matrix $F(u_{\mathcal{R}},\hat\theta)$ eq. \ref{eq:ParCov} to estimate this confidence region.
-        \item using $F(u_{\mathcal{R}},\hat\theta)$ we can hence try to find the best experimental design, the one that minimizes the confidence region of our parameter estimates 
+        \item Depending on the experimental design and the quality of our data, we have some level of certainty that the parameter estimations are correct.
+        \item Since we do not know the exact parameter values, the predicted outputs can vary. We can evaluate them across plausible parameter values.
+        \item A small confidence region indicates precise parameter estimates and can reduce uncertainty in predictions of outputs sensitive to those parameters.
+        \item If we can somehow estimate the confidence region of our parameter estimates, we can try to find the experiment that minimizes it.
+        \item We can use the Fisher Information Matrix $F(u_{\mathcal{R}},\hat\theta)$ eq. \ref{eq:ParCov} to estimate this confidence region.
+        \item Using $F(u_{\mathcal{R}},\hat\theta)$ we can hence try to find the best experimental design, the one that minimizes the confidence region of our parameter estimates 
         $u_{\mathcal{R}}^*  := \arg \min_{u_{\mathcal{R}}} \psi^A(u_{\mathcal{R}},\hat\theta)$ eq. \ref{eq:OEDopt} with 
         $\psi^{A}(u_{\mathcal{R}},\hat\theta) := \frac{1}{n_\theta} 
         \mathrm{Tr}\left[  F(u_{\mathcal{R}},\hat\theta)  \right]$ eq. \ref{eq:OEDcrit}.
-        \item since $\dot{x}_r(t) = f\left( x_r(t), u_r(t), \theta \right)$ depends on $\hat\theta$, also $F(u_{\mathcal{R}},\hat\theta)$ depends on which values we select for $\hat\theta$. Hence, we have to re-design our experiment to get a new ${\mathcal{R}}^*$, every time we have new (hopefully better) estimates for $\hat\theta$.
-        \item the more often we re-design our experiment, the more efficient we are.
+        \item Since $\dot{x}_r(t) = f\left( x_r(t), u_r(t), \theta \right)$ depends on $\hat\theta$, also $F(u_{\mathcal{R}},\hat\theta)$ depends on which values we select for $\hat\theta$. Hence, we have to redesign our experiment to get a new $u_{\mathcal{R}}^*$ every time we have new (hopefully better) estimates for $\hat\theta$.
+        \item More frequent redesign lets us act sooner on updated parameter estimates.
     \end{enumerate}
 \end{frame}
 
-\section{{Optimal Experimental re-Design}}
-\begin{frame}{Optimal Experimental re-Design}
+\section{{Optimal Experimental Redesign}}
+\begin{frame}{Optimal Experimental Redesign}
     
     \begin{figure}
         \centering
-        \includegraphics[height=4.5cm,keepaspectratio]{figures/off-ine_online_DoE.png}
-        \captionof{}{}
-        \label{fig:offline-online}
+        \includegraphics[width=\linewidth,height=4.5cm,keepaspectratio]{figures/off-ine_online_DoE.png}
     \end{figure}    
 \end{frame}
 
 
 
-\begin{frame}{Optimal Experimental re-Design}
+\begin{frame}{Optimal Experimental Redesign}
 \begin{itemize}
     \item Kinetic models are nonlinear in the parameters, hence the experimental design is sensitive to parametric uncertainties.
     \item The quality of a computed optimal design depends on the quality of the parameter guess used (\cite{Bauer-2000}).
@@ -349,24 +343,22 @@ Correlations between errors in different reactors and autocorrelation (or serial
      \begin{figure}
         \centering
         \includegraphics[height=2cm,keepaspectratio]{figures/redesign-workflow.png}
-        \captionof{}{}
-        \label{fig:Fihser_cov}
     \end{figure}    
 \end{itemize}
 \end{frame}
-\begin{frame}{Optimal Experimental re-Design}
+\begin{frame}{Optimal Experimental Redesign}
 \begin{itemize}
     \item The most efficient implementation is the online or adaptive experimental redesign as already discussed in the early 70's see \cite{Mehra-1974}.
-    \item The experiment is iteratively re-designed and parameters are re-estimated online as information is generated.
+    \item The experiment is iteratively redesigned and parameters are re-estimated online as information is generated.
     \item By this, it is possible to exploit new measurement information as soon as it is generated by the running experiment minimizing the mismatch between calculated and real outputs and maximizing the efficiency of each computed input.
 \end{itemize}
 
 \end{frame}
-\begin{frame}{Optimal Experimental re-Design}
+\begin{frame}{Optimal Experimental Redesign}
 \begin{itemize}
     \item Corresponding ill-posed problems are highly problematic as they might destabilize the solution and affect the reliability of the estimates.
     \item Furthermore, in the  presence of ill-posed PE problems a redesign of optimal inputs (for parameter precision improvement) may lead to ineffective and/or meaningless designs (\cite{Lopez-2015}).
-    \item a regularization strategy is required to ensure a well-posed optimization problem throughout the experimental run
+    \item A regularization strategy is required to ensure a well-posed optimization problem throughout the experimental run.
 \end{itemize}
 \end{frame}
 
@@ -375,9 +367,7 @@ Correlations between errors in different reactors and autocorrelation (or serial
 \begin{frame}{Optimal Experimental Design in parallel cultivations}
     \begin{figure}
         \centering
-        \includegraphics[width=0.8\linewidth]{figures/loop_DoE.png}
-        \captionof{}{}
-        \label{fig:placeholder}
+        \includegraphics[width=0.8\linewidth,height=4.8cm,keepaspectratio]{figures/loop_DoE.png}
     \end{figure}
 \end{frame}
 
@@ -385,15 +375,12 @@ Correlations between errors in different reactors and autocorrelation (or serial
 
 \begin{frame}{Parallel Experimentation}
 
-The experimental setup of the  parallel robotic platform 
-consists of  
-\begin{itemize}
-	\item $n_r$ parallel experiments $\mathcal{R} := \{1,\cdots,n_r \}$, which are executed in $r$ reactors 
-	numbered from 1 to $n_r$. % being the number of reactors. 
-\end{itemize}
+The parallel robotic platform runs $n_r$ experiments, one per reactor.
+The reactors are indexed by $r = 1,\ldots,n_r$, with index set
+$\mathcal{R} := \{1,\ldots,n_r\}$.
 The robot simultaneously feeds all reactors in a row $\mathcal{R}$ at 
 \begin{itemize}
-	\item $n_f$ discrete feeding times ${\mathcal{F}} := \{\tf_1,\cdots,\tf_{n_f} \}$,
+	\item $n_f$ discrete feeding times ${\mathcal{F}} := \{\tau^{f}_1,\cdots,\tau^{f}_{n_f} \}$,
 	where $n_f$ is the total number of feeds(=injections) into one reactor 
 	and $t_0 \leq \tau_{j} \leq t_{end}$.   
 \end{itemize}
@@ -404,8 +391,9 @@ The robot simultaneously feeds all reactors in a row $\mathcal{R}$ at
 The robot continuously monitors/takes samples from all reactors $\mathcal{R}$ at 
 
 $n_s$ discrete measurement times $\mathcal{M}  := \{ \tau_1,\cdots, \tau_{n_s}\}$, 
-where $n_f$ is the total number of recorded measurements from one reactor and $t_0 \leq \taui \leq t_{end}$.
-\footnote{Note that it is assumed that all measurements are recorded at identical measurement times.}  
+where $n_s$ is the total number of recorded measurements from one reactor and $t_0 \leq \tau_{i} \leq t_{end}$.
+
+The model assumes identical measurement times across reactors.  
 \end{frame}
 
 \begin{frame}{Parallel Experimentation}
@@ -446,7 +434,7 @@ the number of samplings taken by the robot $n_s$.
 \end{frame}
 
 \begin{frame}{Parallel Experimentation}
-Corresponding predicted response variables $y_{r} (\taui, \uu_{r},\theta)$ 
+Corresponding predicted response variables $y_{r} (\tau_{i}, u_{r},\theta)$ 
 (simulated measurements)
 are evaluated at the same time instances $\tau_{i} $.
 They are collected 
@@ -454,9 +442,9 @@ They are collected
 in the vector
 \begin{align}
 \label{eq:predVec}
-%\yy(\uu,\theta) := \begin{bmatrix} \yy_{r_1}(\uu_{r_1},\theta) \\
+%\yy(u,\theta) := \begin{bmatrix} \yy_{r_1}(u_{r_1},\theta) \\
                                %\vdots \\
-		                           %\yy_{r_{n_r}}(\uu_{r_{n_r}},\theta) \end{bmatrix} 
+		                           %\yy_{r_{n_r}}(u_{r_{n_r}},\theta) \end{bmatrix} 
 										%\in \mathbb{R}^{n_y \cdot n_s \cdot n_r} 
 										%\quad \text{with} \quad 
 y_{r}(u_{r},\theta) = \begin{bmatrix} y_{r}(\tau_1,u_{r},\theta) \\
@@ -467,9 +455,9 @@ y_{r}(u_{r},\theta) = \begin{bmatrix} y_{r}(\tau_1,u_{r},\theta) \\
 
 \begin{frame}{Parallel Experimentation}
 The predicted responses are obtained from the solution of \eqref{eq:modelEq} 
-for each reactor $r\in \mathcal{R}$ and therefore depend on the corresponding discrete inputs $\uu_{r}$ and the parameters $\theta$. 
+for each reactor $r\in \mathcal{R}$ and therefore depend on the corresponding discrete inputs $u_{r}$ and the parameters $\theta$. 
 
-In the following $\uu_{\mathcal{R}}$ is used to combine all discrete inputs %experiment design variables 
+In the following $u_{\mathcal{R}}$ is used to combine all discrete inputs %experiment design variables 
 of all reactors $\mathcal{R}$ in one vector. 
 %In the remainder we use the following notations to combine the discrete %\lies{sets/}variables 
 %input, measurement and response variables of all individual reactors $r_i \in \mathcal{R}$   
@@ -485,7 +473,7 @@ u_{\mathcal{R}} = [u_{1}^T, \cdots, u_{n_r}^T]^T
 \begin{frame}{Sequential re-estimation and experiment redesign}
 To increase the robustness against parameter uncertainties, the
 OED method is implemented as adaptive experimental
-redesign. 2 This iterative strategy takes full advantage of
+redesign. This iterative strategy takes full advantage of
 new available information on the parameter values.
 \end{frame}
 
@@ -499,7 +487,7 @@ Consider additional %future
         and corresponding measurements
 				%at which the robot continuously monitors/ takes samples %from all reactors 
 		$y^m_{r,j} 
-		%(\taui) 
+		%(\tau_{i}) 
 		\in \mathbb{R}^{n_y}$, with $\tau_{i}$ 
     and $r$. 
 \end{itemize}
@@ -579,7 +567,7 @@ and the iteration repeats/continues with the updated parameter estimate in the r
 
 \begin{frame}[allowframebreaks]{Identifiability and ill-conditioning analysis}
 The identifiability analysis is performed locally based on the sensitivity matrix 
-%$\tilde{S}(\taui,\uu_r,\theta)$
+%$\tilde{S}(\tau_{i},u_r,\theta)$
 \eqref{eq:SensMat},  
 which contains useful information for numerical analysis of the PE and OED problem (\cite{Lopez-2015}): 
 In derivative-based solution methods for PE, the condition of $\tilde{S}_{\mathcal{R}}$ characterizes the condition of the PE problem. 
@@ -635,12 +623,12 @@ A rank-revealing singular value decomposition (SVD) is computed:
 	 \label{eq:SVD} 
    \tilde{S}_{\mathcal{R}} = \sum^{n_\theta}_{i=1} \mu_i \varsigma_i v_i^T
 \end{align}	
-with $\varsigma_i$ being the $i$-th singular value of $\tilde{\Ss}_{\mathcal{R}}$ (ordered according to magnitude as 
+with $\varsigma_i$ being the $i$-th singular value (SV) of $\tilde{S}_{\mathcal{R}}$ (ordered according to magnitude as 
 $\varsigma_1 \geq \varsigma_2 \geq \cdots \geq \varsigma_{n_\theta} \geq 0$),
 and the left and right singular vectors $\mu_i \in \mathbb{R}^{n_r  \cdot n_y \cdot n_s}$
 and $v_i$, respectively.
 The number of linearly independent parameters corresponds to
-the numerical $\varepsilon$-rank $r_{\varepsilon}$ of $\tilde{\Ss}_{\mathcal{R}}$. 
+the numerical $\varepsilon$-rank $r_{\varepsilon}$ of $\tilde{S}_{\mathcal{R}}$. 
 
 \end{frame}
 
@@ -648,16 +636,14 @@ the numerical $\varepsilon$-rank $r_{\varepsilon}$ of $\tilde{\Ss}_{\mathcal{R}}
 $r_{\varepsilon}$ is defined by the maximum number of $\varsigma_i$ with ${i=1,\cdots,n_\theta}$ for which two conditions are fulfilled:
 
 \begin{itemize}
-    \item the sub-condition number is bellow the the maximum condition number (large ratio in SVs) ${\kappa_i = \varsigma_1 / \varsigma_i} < \kappa^{max} = 1000$ 
-    \item and the sub-collinearity index is bellow the maximum collinearity index (smallness in SVs) ${\gamma_i = 1/\varsigma_i} < \gamma^{max} = 10 \dots 15$
+    \item The sub-condition number is below the maximum condition number (large ratio in SVs) ${\kappa_i = \varsigma_1 / \varsigma_i} < \kappa^{max} = 1000$ 
+    \item and the sub-collinearity index is below the maximum collinearity index (smallness in SVs) ${\gamma_i = 1/\varsigma_i} < \gamma^{max} = 10 \dots 15$
 \end{itemize}
 
 $\kappa^{max}$ assures numerical stability and $\gamma^{max}$ controls 
 linear dependencies while both thresholds are empirical values.
-\footnote{
-It should be noted that while $\kappa_i$ is scale invariant, $\gamma_i$ is not. 
-Moreover, it has been found that tuning of these maximum values might be useful in the particular application. 
-} 
+
+$\kappa_i$ is scale invariant, while $\gamma_i$ depends on scale. The thresholds can be tuned for the application. 
 
 \end{frame}
 
@@ -668,8 +654,8 @@ and the remaining ill-conditioned SVs.
 Accordingly, well-conditioned SVs are above a lower bound, namely the $\varepsilon$-threshold, which is defined by
 \begin{align}
 	 \label{eq:epsThreshold} 
-   \varepsilon = \text{max} \left\{  \varepsilon_\kappa = \frac{\varsigma_1}{\kappa^{max}} ,\quad   % (\tilde{\Ss}_{\mathcal{R}})
-			                               \varepsilon_\gamma  = \frac{1}{\gamma^{max}}  \right\} % (\tilde{\Ss}_{\mathcal{R}})
+   \varepsilon = \text{max} \left\{  \varepsilon_\kappa = \frac{\varsigma_1}{\kappa^{max}} ,\quad   % (\tilde{S}_{\mathcal{R}})
+			                               \varepsilon_\gamma  = \frac{1}{\gamma^{max}}  \right\} % (\tilde{S}_{\mathcal{R}})
 \end{align}	
 
 \end{frame}
@@ -697,7 +683,7 @@ It is here also used as adaptive regularization strategy, transforming ill-condi
     
     
     The SWORD method was implemented (see fig. \ref{fig:Sword-workflow}) to maximize the generation of information throughout the experiment.
-    The re-design of the experiment during experimentation, is key to an efficient operation of robotic cultivation facilities
+    The ongoing redesign of the experiment helps the facility operate efficiently.
 \end{frame}
 
 \begin{frame}{Robotic Liquid Handling Station}
@@ -721,8 +707,6 @@ It is here also used as adaptive regularization strategy, transforming ill-condi
     \begin{figure}
         \centering
         \includegraphics[width=1\linewidth]{figures/sum_exp_run.png}
-        \captionof{}{}
-        \label{fig:placeholder}
     \end{figure}
 \end{frame}
 
@@ -731,7 +715,7 @@ It is here also used as adaptive regularization strategy, transforming ill-condi
         \begin{center}
             \includegraphics[height=4.0cm,keepaspectratio]{figures/frameWorkParalSequ.png} % width=8.4cm   % The printed column width is 8.4 cm.
             	%\vspace{-15pt}
-            \caption{comparison of workflows: sequential, parallel, and parallel re-design}
+            \caption{comparison of workflows: sequential, parallel, and parallel redesign}
             \label{fig:Sword-workflow}
         \end{center}
     \end{figure}
@@ -740,19 +724,18 @@ It is here also used as adaptive regularization strategy, transforming ill-condi
 \begin{frame}{Robotic Liquid Handling Station}
     Experimental Setup
     \begin{itemize}
-        \item 8 fed-batch cultivations in $4\!\cdot\!2$ parallel mini BioReactors with a total working volume of 9-14 mL.
+        \item Four pairs of parallel fed-batch cultivations in miniature bioreactors with a working volume of 9--14 mL per reactor.
         \item \textit{Escherichia coli} W3110, replication time of $\approx 60$ min and high acetate production rate.
-        \item EnBase\texttrademark, as enzymatic glucose release system to enable glucose-limited fed-batch
-        \item Cycles of culture medium, enzyme, acetic acid, and glucose were added (feeding strategy, three times per hour) by the pipetting channel.
+        \item EnBase\textsuperscript{TM} supplied glucose enzymatically for glucose-limited fed-batch cultivation.
+        \item The pipetting channel added culture medium, enzyme, acetic acid, and glucose in sequence, with feed additions every 4 minutes.
     \end{itemize}
 \end{frame}
 
 \begin{frame}{Robotic Liquid Handling Station}
-    cultivation in a mini-bioreactor
+    Cultivation in a miniature bioreactor
     \begin{figure}[h] %[!htb]
         \begin{center}
-            \includegraphics[height=5.0cm,keepaspectratio]{figures/MonStat_400.png} % 
-            \label{fig:MonStat400_full}
+            \includegraphics[height=4.8cm,keepaspectratio]{figures/MonStat_400.png} % 
         \end{center}
     \end{figure}  
 \end{frame}
@@ -760,9 +743,10 @@ It is here also used as adaptive regularization strategy, transforming ill-condi
 \begin{frame}{Robotic Liquid Handling Station}
     \begin{figure}
         \centering
-        \includegraphics[width=1\linewidth]{figures/exp_setup.png}
-        \captionof{}{}
-        \label{fig:placeholder}
+        \includegraphics[width=0.90\linewidth]{figures/exp_setup.png}
+
+        \small Each feed type was scheduled three times per hour. Within each
+        20-minute cycle, feed additions were staggered at 4-minute intervals.
     \end{figure}
 
 \end{frame}
@@ -772,8 +756,8 @@ It is here also used as adaptive regularization strategy, transforming ill-condi
         
         \item Sampling every 20 minutes: glucose, optical density, and acetate.
         \item Delay between sampling and analytics of the enzymatic assays was 80 minutes.
-        \item The pH  and temperature were measured online and controlled
-        \item Dissolved oxygen as measured online (the data was recorded every 1 min).
+        \item The pH and temperature were measured online and controlled.
+        \item Dissolved oxygen was measured online and recorded every minute.
     \end{itemize}
 \end{frame}
 
@@ -784,7 +768,7 @@ It is here also used as adaptive regularization strategy, transforming ill-condi
             \vspace{3mm}
             \begin{figure}
                 \centering
-                \includegraphics[height=4.0cm,keepaspectratio]{figures/adapt_op_time.png}
+                \includegraphics[width=\linewidth,height=3.5cm,keepaspectratio]{figures/adapt_op_time.png}
                 \caption{Illustration of increasing horizon and total operating time.}
                 \label{fig:adapt_op_time}
             \end{figure}
@@ -793,7 +777,7 @@ It is here also used as adaptive regularization strategy, transforming ill-condi
         \begin{column}{0.55\textwidth}
             \vspace{3mm}
             \begin{itemize}
-                \item Frequent re-estimations and re-optimizations of $\hat{\bm{\theta}}$ and $u^\ast(t)$.
+                \item Frequent re-estimations and re-optimizations of $\hat{\theta}$ and $u^\ast(t)$.
                 \item Increasing horizon in parameter estimation:
                     \begin{itemize}
                         \item Measurement information increases with time.
@@ -855,7 +839,7 @@ of
 \label{sec:Results}
 % #############################
 \begin{frame}{Results}
-    We present the results of an online optimal experimental re-Design run performed at the Chair of Bioprocess Engineering at TU Berlin in the year 2016 \cite{CruzBournazou-2017, Nickel-2017, barz2018adaptive}   
+    We present the results of an online optimal experimental redesign run performed at the Chair of Bioprocess Engineering at TU Berlin in 2016 \cite{CruzBournazou-2017, Nickel-2017, barz2018adaptive}.   
 \end{frame}
 
 \begin{frame}{Results}
@@ -865,8 +849,8 @@ of
             \vspace{0pt} % ensures top alignment
             \begin{itemize}
                 \item Continuous lines represent the simulations.
-                \item The parameters are shown in the left side of the Monitor. Active parameters (considered in the PE) are marked with “\#”.
-                \item Measurements vs.\ simulations of all four reactor pairs (first reactor blue, second reactor red) are depicted in a 5×4 format.
+                \item The parameters are shown on the left side of the monitor. Active parameters (considered in the PE) are marked with “\#”.
+                \item Measurements vs.\ simulations of all four reactor pairs (first reactor blue, second reactor red) are depicted in a $5\times4$ format.
             \end{itemize}
         \end{column}
 
@@ -874,23 +858,21 @@ of
             \vspace*{\fill} % push following content to bottom of column
             \begin{center}
                 \includegraphics[height=2.5cm,keepaspectratio]{figures/monitor-final-res.png}
-                % use captionof{figure}{...} if you need a caption (requires \usepackage{caption})
-                \label{fig:MonStat_100}
             \end{center}
         \end{column}
     \end{columns}
 \end{frame}
 
 \begin{frame}{Results}
-    Column-wise beginning from the upper graph:
+    From the top of each column:
     \begin{columns}[T] % top-aligned columns to keep list at top-left
         \begin{column}{0.60\textwidth} % left: list
             \vspace{0pt} % ensures top alignment
             \begin{itemize}
-                \item cell dry weight (X) in grams per liter
-                \item glucose concentration (Gl) in grams per liter
-                \item dissolved oxygen tension (DOT) in \% of saturation, and
-                \item acetate (Ac) in grams per liter
+                \item Cell dry weight (X) in grams per liter.
+                \item Glucose concentration (Gl) in grams per liter.
+                \item Dissolved oxygen tension (DOT) as a percentage of saturation.
+                \item Acetate (Ac) in grams per liter.
             \end{itemize}
         \end{column}
 
@@ -898,24 +880,22 @@ of
             \vspace*{\fill} % push following content to bottom of column
             \begin{center}
                 \includegraphics[height=2.5cm,keepaspectratio]{figures/monitor-final-res.png}
-                % use captionof{figure}{...} if you need a caption (requires \usepackage{caption})
-                \label{fig:MonStat_100}
             \end{center}
         \end{column}
     \end{columns}
 \end{frame}
 
 \begin{frame}{Results}
-    In the semi-log graph at the bottom of each column, the volumes in microliters added every 4 min (or extracted for sampling) are depicted with bars. Following the order of addition in each cycle:
+    The semilog plot at the bottom of each column shows the volumes of feed additions every 4 minutes and separate sample withdrawals.
     \begin{columns}[T] % top-aligned columns to keep list at top-left
         \begin{column}{0.60\textwidth} % left: list
             \vspace{0pt} % ensures top alignment
             \begin{itemize}
-                \item medium additions are represented by green
-                \item enzyme by red
-                \item acetate by magenta
-                \item glucose by blue and
-                \item samples (fixed at 300 $\mu l$) by cyan bars.
+                \item Green bars show medium additions.
+                \item Red bars show enzyme additions.
+                \item Magenta bars show acetate additions.
+                \item Blue bars show glucose additions.
+                \item Cyan bars show sample withdrawals of 300~$\mu$L each.
             \end{itemize}
         \end{column}
 
@@ -923,8 +903,6 @@ of
             \vspace*{\fill} % push following content to bottom of column
             \begin{center}
                 \includegraphics[height=2.5cm,keepaspectratio]{figures/monitor-final-res.png}
-                % use captionof{figure}{...} if you need a caption (requires \usepackage{caption})
-                \label{fig:MonStat_100}
             \end{center}
         \end{column}
     \end{columns}
@@ -932,33 +910,30 @@ of
 
 \begin{frame}{Results}
     \textbf{100 min:} due to the delay of the enzymatic assays, only measurements of the initial conditions and at t = 20 min are available for OD, glucose, and acetate.
-    \footnote{Once the data is available, the PE is carried out and a new addition strategy is designed in the OED for the next window (140-240 min).}
+    
     \begin{figure}[h] %[!htb]
         \begin{center}
             \includegraphics[height=3.0cm,keepaspectratio]{figures/MonStat_100m.png} % 
-            \label{fig:MonStat100_full}
         \end{center}
-    \end{figure}  
+    \end{figure}
+    {\small Once the data are available, parameter estimation and optimal experimental design determine the feeding strategy for the next window (140--240 min).\par}  
 \end{frame}
 
 \begin{frame}{Results}
-    \textbf{200 min:} The measurements  deliver sufficient information to estimate 88 %
-of the parameters (rank 22 out of 25). \footnote{ This shows the advantage of a re-design of the experiment at the early stages. The experiment is adapted to the specific conditions of the cultivation which drastically increases the information content.}
+    \textbf{200 min:} The measurements provide sufficient information to estimate 88\% of the parameters (rank 22 out of 25). 
     \begin{figure}[h] %[!htb]
         \begin{center}
             \includegraphics[height=3.0cm,keepaspectratio]{figures/MonStat_200m.png} % 
-            \label{fig:MonStat200_full}
         \end{center}
-    \end{figure}  
+    \end{figure}
+    {\small Early redesign adapts the experiment to the cultivation conditions, increasing the information available for parameter estimation.\par}  
 \end{frame}
 
 \begin{frame}{Results}
-    \textbf{300 min:} Approaching the end of the experiment Figure A3, full identifiability of the model is still not
-reached. In addition to and , is still not accepted by SsS.
+    \textbf{300 min:} 22 of 25 parameters were identifiable. The subset selection (SsS) method still excluded $Y_{am}$, $Y_{ofm}$, and $K_o$.
     \begin{figure}[h] %[!htb]
         \begin{center}
             \includegraphics[height=3.0cm,keepaspectratio]{figures/MonStat_300.png} % 
-            \label{fig:MonStat300_full}
         \end{center}
     \end{figure}  
 \end{frame}
@@ -968,7 +943,6 @@ reached. In addition to and , is still not accepted by SsS.
     \begin{figure}[h] %[!htb]
         \begin{center}
             \includegraphics[height=3.0cm,keepaspectratio]{figures/MonStat_400.png} % 
-            \label{fig:MonStat400_full}
         \end{center}
     \end{figure}  
 \end{frame}
@@ -977,8 +951,6 @@ reached. In addition to and , is still not accepted by SsS.
     \begin{figure}
         \centering
         \includegraphics[width=1\linewidth]{figures/sum_exp_run.png}
-        \captionof{}{}
-        \label{fig:placeholder}
     \end{figure}
 \end{frame}
 
@@ -989,19 +961,17 @@ reached. In addition to and , is still not accepted by SsS.
     \begin{figure}[h] %[!htb]
         \begin{center}
             \includegraphics[height=3.0cm,keepaspectratio]{figures/final_param_dist.png} % 
-            \label{fig:fin_par_dist}
         \end{center}
     \end{figure} 
     
 \end{frame}
 
 \begin{frame}{Added Value}
-    A comparison between the parameter precision at the initial guess u0 and the estimated vector $u_f$ shows the superiority of the estimated parameter vector $\theta_f$ over $\theta_u$. The identiﬁability increased from only 13 parameters with a variance lower than 10\% with the original design (dark brown bars) to 23 due to the continues re-design of the inputs.
+    A comparison between the parameter precision at the initial guess u0 and the estimated vector $u_f$ shows the superiority of the estimated parameter vector $\theta_f$ over $\theta_u$. The identifiability increased from only 13 parameters with a variance lower than 10\% with the original design (dark brown bars) to 23 through repeated redesign of the inputs.
     % \tilde{S}_r(\tau_{i},u_r,\hat{\theta}) = \left(C^{\frac{1}{2}}\right)^{-1} S_r(\tau_{i},u_r,\hat{\theta}) 
     \begin{figure}[h] %[!htb]
         \begin{center}
-            \includegraphics[height=3.5cm,keepaspectratio]{figures/parameter-ranking.png} % 
-            \label{fig:mon-fin-res}
+            \includegraphics[height=3.2cm,keepaspectratio]{figures/parameter-ranking.png} % 
         \end{center}
     \end{figure} 
     
@@ -1016,7 +986,7 @@ reached. In addition to and , is still not accepted by SsS.
 
 \section{Identifiability Analysis}
 
-\begin{frame}{Identiability Analysis}
+\begin{frame}{Identifiability Analysis}
     Compared to a heuristically chosen design, the realized OED 
     generates data which reduces the average coefficient of variation 
     %(normed standard deviation) 
@@ -1034,14 +1004,14 @@ reached. In addition to and , is still not accepted by SsS.
 
 
 
-\begin{frame}{Identiability Analysis}
+\begin{frame}{Identifiability Analysis}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \begin{figure}
                 \centering
                 \includegraphics[height=2cm,keepaspectratio]{figures/3dPlot_smooth.pdf}
                 \includegraphics[height=2cm,keepaspectratio]{figures/activPlots_smooth.pdf}
-                \caption{Theoretical identifiability and ill‑conditioning analysis without parameter re‑estimation.}
+                \caption{Without parameter re-estimation (fixed final estimates).}
                 \label{fig:PlotSmooth}
             \end{figure}
         \end{column}
@@ -1050,17 +1020,17 @@ reached. In addition to and , is still not accepted by SsS.
                 \centering
                 \includegraphics[height=2cm,keepaspectratio]{figures/3dPlot_reOpti.pdf}
                 \includegraphics[height=2cm,keepaspectratio]{figures/activPlots_reOpti.pdf}
-                \caption{Theoretical identifiability and ill‑conditioning analysis without parameter re‑estimation.}
+                \caption{With online parameter re-estimation.}
                 \label{fig:PlotsReOpti}
             \end{figure}
         \end{column}
     \end{columns}
 \end{frame}
 
-\begin{frame}{Identiability Analysis}
+\begin{frame}{Identifiability Analysis}
 
     \begin{itemize}
-        \item In Fig. \ref{fig:PlotsReOpti} top, it can be seen that during the first half hour of the experiment the sensitivity matrix $\tilde\Ss_\mathcal{R}$, see \eqref{eq:SVD}, has very low rank (maximum rank is 25 equal to $n_\theta$). 
+        \item In Fig. \ref{fig:PlotsReOpti} top, it can be seen that during the first half hour of the experiment the sensitivity matrix $\tilde{S}_\mathcal{R}$, see \eqref{eq:SVD}, has very low rank (maximum rank is 25 equal to $n_\theta$). 
         \item The rank is however increasing fast and finally reaches 20. 
         \item This behavior can be explained by the low number of measurements (at the very beginning the number of measurements is even smaller than the number of parameters) and low parameter sensitivities.  
      \end{itemize}
@@ -1070,7 +1040,7 @@ reached. In addition to and , is still not accepted by SsS.
     the reduction of the parameter space can generate new better-conditioned problems. 
 \end{frame}
 
-\begin{frame}{Identiability Analysis}
+\begin{frame}{Identifiability Analysis}
 
 Fig. \ref{fig:PlotsReOpti} bottom, 
 shows that:
@@ -1080,14 +1050,14 @@ shows that:
     \item This unwanted behavior results from limitations by the local analysis of the nonlinear model and it can destabilize the iterative design and estimation approach, see \cite{Barz-2016b}. %Similar results can be seen for re-estimation 2, 3 and 4. 
 \end{itemize}
 \end{frame}
-\begin{frame}{Identiability Analysis}
+\begin{frame}{Identifiability Analysis}
 
 Fig. \ref{fig:PlotSmooth} shows a theoretical evolution of SV and parameter sets
 assuming that the finally identified parameters are known from the beginning. 
 \begin{itemize}
-    \item During the last five hours the rank improves only by two, reaching finally 23. (from 21 to 23). 
+    \item During the final five hours, the rank increased from 21 to 23. 
     \item Remarkably, the OED is not able to attract additional parameters to the identifiable region. 
-    \item this suggests that there are structural issues with the model, or the experiment cannot deliver sufficient information
+    \item This suggests that the model structure or the information available from the experiment may limit identifiability.
 \end{itemize}
 \end{frame}
 
@@ -1095,25 +1065,24 @@ assuming that the finally identified parameters are known from the beginning.
 
 \begin{frame}{Conclusions}
     \begin{itemize}
-        \item The online re-design of optimal experiments for 4 times 2 parallel fed-batch cultivations is possible using a moving horizon approach which reduces the experimental effort compared to ofﬂine optimal designs.
-        \item One experimental run generated sufﬁcient information to ﬁt a macro-kinetic model of E. coli W3110
-        \item The approach signiﬁcantly reduces time and costs of model validation and strain characterization.
-        \item This is achieved by re-designing the optimal strategy of the parallel cultivations using the existing data as it is generated during the experiment.
+        \item The online redesign of optimal experiments for four pairs of parallel fed-batch cultivations is possible using a moving horizon approach which reduces the experimental effort compared with offline optimal designs.
+        \item One experimental run generated sufficient information to fit a macro-kinetic model of \textit{E. coli} W3110.
+        \item The approach significantly reduces time and costs of model validation and strain characterization.
+        \item The approach uses data as they become available to redesign the input strategy for the parallel cultivations.
     \end{itemize}    
 \end{frame}
 
 \begin{frame}{Conclusions}
     \begin{figure}[h] %[!htb]
         \begin{center}
-            \includegraphics[height=5.0cm,keepaspectratio]{figures/50_fold_accurate.png} %
-            \captionof{}{}
-            \label{fig:fifty_fold}
+            \includegraphics[width=\linewidth,height=5.0cm,keepaspectratio]{figures/50_fold_accurate.png} %
         \end{center}
     \end{figure} 
 \end{frame}
 
 \begingroup
-\renewcommand{\bibfont}{\fontsize{12pt}{14.4pt}\selectfont}
+\renewcommand{\bibsection}{}
+\renewcommand{\bibfont}{\fontsize{6pt}{7.2pt}\selectfont\interlinepenalty=10000}
 \begin{frame}[allowframebreaks]{References}
 
   \bibliography{demo}
