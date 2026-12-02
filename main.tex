@@ -248,12 +248,12 @@ Correlations between errors in different reactors and autocorrelation (or serial
         \right)^{-1}  % \nonumber
     \end{align}
     
-    where $S_r(\taui,\uu_r,\hat\theta)$ is the sensitivity matrix, with 
+    where $S_r(\tau_{i},u_r,\hat\theta)$ is the sensitivity matrix, with 
     \begin{align}
         \label{eq:SensMat}
         S_r(\tau_{i},u_r,\hat\theta) = - \frac{\partial e_r(\tau_{i},u_r,\hat\theta)}{ \partial \theta}   
     \end{align}
-    $F(u_{\mathcal{R}},\hat\theta)$ gives information on the precision of the maximum-likelihood estimate $\hat{\theta}$. 
+    $F(u_{\mathcal{R}},\hat\theta)$ gives information about the precision of the maximum-likelihood estimate $\hat{\theta}$. 
 \end{frame}
 
 \begin{frame}{Optimal Experimental Design}
@@ -297,8 +297,7 @@ Correlations between errors in different reactors and autocorrelation (or serial
         \item Ellipsoid confidence region described by the variance--covariance matrix and alphabetic design criteria.
         \item Inputs, parameters, initial conditions, process model, predictions.
       \end{itemize}
-      \footnotesize
-      Franceschini, G. and Macchietto, S. (2007) \emph{Chemical Engineering Science} 63(19), pp.~4846--4872.
+            
     \end{column}
     \begin{column}{0.45\textwidth}
       \begin{figure}
@@ -997,7 +996,7 @@ reached. In addition to and , is still not accepted by SsS.
 \end{frame}
 
 \begin{frame}{Added Value}
-    A comparison between the parameter precision at the initial guess u0 and the estimated vector uf shows the superiority of the estimated parameter vector $\theta_f$ over $\theta_u$. The identiﬁability increased from only 13 parameters with a variance lower than 10\% with the original design (dark brown bars) to 23 due to the continues re-design of the inputs.
+    A comparison between the parameter precision at the initial guess u0 and the estimated vector $u_f$ shows the superiority of the estimated parameter vector $\theta_f$ over $\theta_u$. The identiﬁability increased from only 13 parameters with a variance lower than 10\% with the original design (dark brown bars) to 23 due to the continues re-design of the inputs.
     % \tilde{S}_r(\tau_{i},u_r,\hat{\theta}) = \left(C^{\frac{1}{2}}\right)^{-1} S_r(\tau_{i},u_r,\hat{\theta}) 
     \begin{figure}[h] %[!htb]
         \begin{center}
